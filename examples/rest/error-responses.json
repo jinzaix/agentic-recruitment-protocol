@@ -1,0 +1,165 @@
+{
+  "description": "Error response examples for ARP REST API",
+  "errors": [
+    {
+      "scenario": "Invalid Request Body",
+      "request": {
+        "method": "POST",
+        "url": "/applications",
+        "body": {
+          "jobPosting": {
+            "id": ""
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "Content-Type": "application/problem+json"
+        },
+        "body": {
+          "type": "https://spec.arp.dev/errors/invalid-request",
+          "title": "Invalid Request",
+          "status": 400,
+          "detail": "jobPosting.id cannot be empty",
+          "errors": [
+            {
+              "field": "jobPosting.id",
+              "message": "This field is required",
+              "code": "required"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scenario": "Resource Not Found",
+      "request": {
+        "method": "GET",
+        "url": "/applications/app_nonexistent"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "Content-Type": "application/problem+json"
+        },
+        "body": {
+          "type": "https://spec.arp.dev/errors/not-found",
+          "title": "Not Found",
+          "status": 404,
+          "detail": "Application with id 'app_nonexistent' not found"
+        }
+      }
+    },
+    {
+      "scenario": "Conflict - Duplicate Application",
+      "request": {
+        "method": "POST",
+        "url": "/applications",
+        "body": {
+          "jobPosting": {
+            "id": "jp_demo"
+          },
+          "candidate": {
+            "id": "cand_demo"
+          }
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "Content-Type": "application/problem+json"
+        },
+        "body": {
+          "type": "https://spec.arp.dev/errors/conflict",
+          "title": "Conflict",
+          "status": 409,
+          "detail": "Application already exists for this candidate and job posting"
+        }
+      }
+    },
+    {
+      "scenario": "Internal Server Error",
+      "request": {
+        "method": "POST",
+        "url": "/offers",
+        "body": {
+          "applicationId": "app_error"
+        }
+      },
+      "response": {
+        "status": 500,
+        "headers": {
+          "Content-Type": "application/problem+json"
+        },
+        "body": {
+          "type": "https://spec.arp.dev/errors/internal-server-error",
+          "title": "Internal Server Error",
+          "status": 500,
+          "detail": "An unexpected error occurred while processing the request"
+        }
+      }
+    },
+    {
+      "scenario": "Unauthorized Access",
+      "request": {
+        "method": "GET",
+        "url": "/applications/app_private",
+        "headers": {
+          "Authorization": "Bearer invalid_token"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "Content-Type": "application/problem+json"
+        },
+        "body": {
+          "type": "https://spec.arp.dev/errors/unauthorized",
+          "title": "Unauthorized",
+          "status": 401,
+          "detail": "Invalid or expired authentication token"
+        }
+      }
+    },
+    {
+      "scenario": "Forbidden Access",
+      "request": {
+        "method": "GET",
+        "url": "/applications/app_restricted"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "Content-Type": "application/problem+json"
+        },
+        "body": {
+          "type": "https://spec.arp.dev/errors/forbidden",
+          "title": "Forbidden",
+          "status": 403,
+          "detail": "You do not have permission to access this resource"
+        }
+      }
+    },
+    {
+      "scenario": "Rate Limit Exceeded",
+      "request": {
+        "method": "GET",
+        "url": "/job_postings"
+      },
+      "response": {
+        "status": 429,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Retry-After": "60"
+        },
+        "body": {
+          "type": "https://spec.arp.dev/errors/rate-limit-exceeded",
+          "title": "Rate Limit Exceeded",
+          "status": 429,
+          "detail": "Too many requests. Please try again in 60 seconds"
+        }
+      }
+    }
+  ]
+}

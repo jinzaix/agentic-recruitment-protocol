@@ -1,0 +1,144 @@
+{
+  "description": "Complete recruitment workflow example",
+  "steps": [
+    {
+      "step": 1,
+      "action": "Search Jobs",
+      "method": "GET",
+      "url": "/job_postings",
+      "description": "Candidate searches for available job postings"
+    },
+    {
+      "step": 2,
+      "action": "Get Job Details",
+      "method": "GET",
+      "url": "/job_postings/jp_demo",
+      "description": "Candidate views specific job posting details"
+    },
+    {
+      "step": 3,
+      "action": "Create Application",
+      "method": "POST",
+      "url": "/applications",
+      "body": {
+        "jobPosting": {
+          "id": "jp_demo"
+        },
+        "candidate": {
+          "id": "cand_demo"
+        },
+        "profile": {
+          "resume": "res_demo",
+          "credentials": [
+            "vc_ed_1",
+            "vc_sk_1"
+          ]
+        },
+        "consentScopes": [
+          "SHARE_RESUME",
+          "SHARE_CONTACT",
+          "SHARE_CREDENTIALS"
+        ],
+        "attachments": [
+          {
+            "type": "RESUME",
+            "id": "res_demo"
+          },
+          {
+            "type": "COVER_LETTER",
+            "id": "cl_demo"
+          }
+        ]
+      },
+      "description": "Candidate submits job application with consent"
+    },
+    {
+      "step": 4,
+      "action": "Check Application Status",
+      "method": "GET",
+      "url": "/applications/app_demo",
+      "description": "Candidate checks application status"
+    },
+    {
+      "step": 5,
+      "action": "Book Interview",
+      "method": "POST",
+      "url": "/interviews/book",
+      "body": {
+        "applicationId": "app_demo",
+        "slot": "2024-10-15T14:00:00Z",
+        "timezone": "UTC",
+        "notes": "Prefer morning slots"
+      },
+      "description": "Schedule interview after application review"
+    },
+    {
+      "step": 6,
+      "action": "Create Offer",
+      "method": "POST",
+      "url": "/offers",
+      "body": {
+        "applicationId": "app_demo",
+        "terms": {
+          "currency": "USD",
+          "base": 150000,
+          "bonus": 20000,
+          "equity": {
+            "units": 1000,
+            "type": "RSU"
+          },
+          "benefits": [
+            "Health Insurance",
+            "Dental Insurance",
+            "401k Matching",
+            "Stock Options"
+          ],
+          "startDate": "2024-11-01",
+          "location": "San Francisco, CA"
+        },
+        "expiresAt": "2024-10-25T23:59:59Z"
+      },
+      "description": "Employer creates job offer after successful interview"
+    },
+    {
+      "step": 7,
+      "action": "Counter Offer",
+      "method": "POST",
+      "url": "/offers/ofr_demo/actions",
+      "body": {
+        "action": "COUNTER",
+        "proposed": {
+          "base": 160000,
+          "bonus": 25000,
+          "equity": {
+            "units": 1200,
+            "type": "RSU"
+          }
+        },
+        "reason": "Based on market research and my experience level"
+      },
+      "description": "Candidate counters the offer with higher terms"
+    },
+    {
+      "step": 8,
+      "action": "Accept Offer",
+      "method": "POST",
+      "url": "/offers/ofr_demo/actions",
+      "body": {
+        "action": "ACCEPT"
+      },
+      "description": "Employer accepts the counter offer"
+    },
+    {
+      "step": 9,
+      "action": "Create Contract",
+      "method": "POST",
+      "url": "/contracts",
+      "body": {
+        "offerId": "ofr_demo",
+        "template": "standard_employment"
+      },
+      "description": "Generate employment contract for accepted offer"
+    }
+  ]
+}

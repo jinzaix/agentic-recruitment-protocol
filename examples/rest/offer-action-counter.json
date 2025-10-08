@@ -1,0 +1,11 @@
+{
+  "action": "COUNTER",
+  "proposed": {
+    "base": 13000000,
+    "currency": "JPY",
+    "equity": {
+      "units": 1200,
+      "type": "RSU"
+    }
+  }
+}

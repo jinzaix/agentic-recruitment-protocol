@@ -1,0 +1,9 @@
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "bookInterview",
+  "params": {
+    "applicationId": "app_demo",
+    "slot": "2025-10-10T02:00:00Z"
+  }
+}

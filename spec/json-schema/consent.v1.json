@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spec.arp.dev/schemas/consent.v1.json",
+  "title": "Consent",
+  "type": "object",
+  "required": [
+    "id",
+    "subjectId",
+    "grantedTo",
+    "scopes",
+    "status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^con_[A-Za-z0-9_-]+$"
+    },
+    "subjectId": {
+      "type": "string",
+      "description": "ID of the person/entity whose data is controlled by this consent"
+    },
+    "grantedTo": {
+      "type": "string",
+      "description": "Counterparty ID who can access the data"
+    },
+    "scopes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "SHARE_CONTACT",
+          "SHARE_RESUME",
+          "SHARE_CREDENTIALS",
+          "SHARE_TRANSCRIPTS",
+          "SHARE_INTERVIEW_FEEDBACK"
+        ]
+      },
+      "minItems": 1
+    },
+    "status": {
+      "enum": [
+        "GRANTED",
+        "REVOKED"
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "extensions": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}

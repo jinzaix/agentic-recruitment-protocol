@@ -1,0 +1,1025 @@
+openapi: 3.1.0
+info:
+  title: Agentic Recruitment Protocol (ARP) - REST API
+  description: |
+    The Agentic Recruitment Protocol (ARP) is an interaction model and open standard for connecting candidates, their AI agents, employers, and recruitment services to complete hiring processes seamlessly.
+    
+    This API provides REST endpoints for job postings, applications, interviews, offers, and contracts in the recruitment workflow.
+  version: 0.1.0
+  contact:
+    name: ARP Maintainers
+    url: https://github.com/jinzaix/agentic-recruitment-protocol
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
+  x-website: https://agenticrecruitment.dev
+
+servers:
+  - url: https://api.agenticrecruitment.dev/v1
+    description: Production server
+  - url: https://api-staging.agenticrecruitment.dev/v1
+    description: Staging server
+  - url: http://localhost:8787
+    description: Mock server for development
+
+security:
+  - BearerAuth: []
+  - ApiKeyAuth: []
+
+paths:
+  /job_postings:
+    get:
+      summary: List job postings
+      description: Retrieve a list of available job postings
+      operationId: listJobPostings
+      tags:
+        - Job Postings
+      parameters:
+        - name: limit
+          in: query
+          description: Maximum number of job postings to return
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          description: Number of job postings to skip
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: employment_type
+          in: query
+          description: Filter by employment type
+          required: false
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [FULL_TIME, PART_TIME, CONTRACT, INTERNSHIP]
+        - name: location
+          in: query
+          description: Filter by location
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of job postings
+          content:
+            application/vnd.arp.v1+json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/JobPosting'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /job_postings/{id}:
+    get:
+      summary: Get job posting
+      description: Retrieve a specific job posting by ID
+      operationId: getJobPosting
+      tags:
+        - Job Postings
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Job posting ID
+          schema:
+            type: string
+            pattern: '^jp_[A-Za-z0-9_-]+$'
+      responses:
+        '200':
+          description: Job posting details
+          content:
+            application/vnd.arp.v1+json:
+              schema:
+                $ref: '#/components/schemas/JobPosting'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /applications:
+    post:
+      summary: Create application
+      description: Submit a new job application
+      operationId: createApplication
+      tags:
+        - Applications
+      requestBody:
+        required: true
+        content:
+          application/vnd.arp.v1+json:
+            schema:
+              $ref: '#/components/schemas/CreateApplicationRequest'
+      responses:
+        '201':
+          description: Application created successfully
+          headers:
+            Location:
+              description: URL of the created application
+              schema:
+                type: string
+          content:
+            application/vnd.arp.v1+json:
+              schema:
+                $ref: '#/components/schemas/ApplicationCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /applications/{id}:
+    get:
+      summary: Get application
+      description: Retrieve application details
+      operationId: getApplication
+      tags:
+        - Applications
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Application ID
+          schema:
+            type: string
+            pattern: '^app_[A-Za-z0-9_-]+$'
+      responses:
+        '200':
+          description: Application details
+          content:
+            application/vnd.arp.v1+json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    patch:
+      summary: Update application
+      description: Update application details
+      operationId: updateApplication
+      tags:
+        - Applications
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Application ID
+          schema:
+            type: string
+            pattern: '^app_[A-Za-z0-9_-]+$'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Idempotency key for the request
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/vnd.arp.v1+json:
+            schema:
+              $ref: '#/components/schemas/UpdateApplicationRequest'
+      responses:
+        '200':
+          description: Application updated successfully
+          content:
+            application/vnd.arp.v1+json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /interviews/availability:
+    get:
+      summary: Get interview availability
+      description: Retrieve available interview time slots
+      operationId: getInterviewAvailability
+      tags:
+        - Interviews
+      parameters:
+        - name: application_id
+          in: query
+          required: true
+          description: Application ID
+          schema:
+            type: string
+            pattern: '^app_[A-Za-z0-9_-]+$'
+        - name: start_date
+          in: query
+          description: Start date for availability search
+          schema:
+            type: string
+            format: date
+        - name: end_date
+          in: query
+          description: End date for availability search
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Available interview slots
+          content:
+            application/vnd.arp.v1+json:
+              schema:
+                $ref: '#/components/schemas/InterviewAvailability'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /interviews/book:
+    post:
+      summary: Book interview
+      description: Schedule an interview
+      operationId: bookInterview
+      tags:
+        - Interviews
+      requestBody:
+        required: true
+        content:
+          application/vnd.arp.v1+json:
+            schema:
+              $ref: '#/components/schemas/BookInterviewRequest'
+      responses:
+        '201':
+          description: Interview booked successfully
+          content:
+            application/vnd.arp.v1+json:
+              schema:
+                $ref: '#/components/schemas/Interview'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /offers:
+    post:
+      summary: Create offer
+      description: Create a job offer
+      operationId: createOffer
+      tags:
+        - Offers
+      requestBody:
+        required: true
+        content:
+          application/vnd.arp.v1+json:
+            schema:
+              $ref: '#/components/schemas/CreateOfferRequest'
+      responses:
+        '201':
+          description: Offer created successfully
+          content:
+            application/vnd.arp.v1+json:
+              schema:
+                $ref: '#/components/schemas/Offer'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /offers/{id}:
+    get:
+      summary: Get offer
+      description: Retrieve offer details
+      operationId: getOffer
+      tags:
+        - Offers
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Offer ID
+          schema:
+            type: string
+            pattern: '^ofr_[A-Za-z0-9_-]+$'
+      responses:
+        '200':
+          description: Offer details
+          content:
+            application/vnd.arp.v1+json:
+              schema:
+                $ref: '#/components/schemas/Offer'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /offers/{id}/actions:
+    post:
+      summary: Take offer action
+      description: Accept, decline, or counter an offer
+      operationId: takeOfferAction
+      tags:
+        - Offers
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Offer ID
+          schema:
+            type: string
+            pattern: '^ofr_[A-Za-z0-9_-]+$'
+      requestBody:
+        required: true
+        content:
+          application/vnd.arp.v1+json:
+            schema:
+              $ref: '#/components/schemas/OfferActionRequest'
+      responses:
+        '200':
+          description: Offer action processed successfully
+          content:
+            application/vnd.arp.v1+json:
+              schema:
+                $ref: '#/components/schemas/Offer'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /contracts:
+    post:
+      summary: Create contract
+      description: Create a contract for an accepted offer
+      operationId: createContract
+      tags:
+        - Contracts
+      requestBody:
+        required: true
+        content:
+          application/vnd.arp.v1+json:
+            schema:
+              $ref: '#/components/schemas/CreateContractRequest'
+      responses:
+        '201':
+          description: Contract created successfully
+          content:
+            application/vnd.arp.v1+json:
+              schema:
+                $ref: '#/components/schemas/Contract'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /consents:
+    post:
+      summary: Create consent
+      description: Record candidate consent for data sharing
+      operationId: createConsent
+      tags:
+        - Consents
+      requestBody:
+        required: true
+        content:
+          application/vnd.arp.v1+json:
+            schema:
+              $ref: '#/components/schemas/CreateConsentRequest'
+      responses:
+        '201':
+          description: Consent recorded successfully
+          content:
+            application/vnd.arp.v1+json:
+              schema:
+                $ref: '#/components/schemas/Consent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+
+  schemas:
+    JobPosting:
+      type: object
+      required:
+        - id
+        - title
+        - organization
+        - employmentType
+        - postedAt
+      properties:
+        id:
+          type: string
+          pattern: '^jp_[A-Za-z0-9_-]+$'
+          example: jp_demo
+        title:
+          type: string
+          example: Senior Backend Engineer
+        organization:
+          $ref: '#/components/schemas/Organization'
+        employmentType:
+          type: array
+          items:
+            type: string
+            enum: [FULL_TIME, PART_TIME, CONTRACT, INTERNSHIP]
+          example: [FULL_TIME]
+        location:
+          type: string
+          example: San Francisco, CA
+        description:
+          type: string
+        requirements:
+          type: array
+          items:
+            type: string
+        benefits:
+          type: array
+          items:
+            type: string
+        salary:
+          $ref: '#/components/schemas/SalaryRange'
+        postedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+
+    Organization:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          example: org_demo
+        name:
+          type: string
+          example: Demo Inc.
+        website:
+          type: string
+          format: uri
+        logo:
+          type: string
+          format: uri
+
+    SalaryRange:
+      type: object
+      properties:
+        currency:
+          type: string
+          example: USD
+        min:
+          type: number
+          example: 120000
+        max:
+          type: number
+          example: 180000
+        equity:
+          type: boolean
+          default: false
+
+    Application:
+      allOf:
+        - $ref: 'https://spec.arp.dev/schemas/application.v1.json'
+        - type: object
+          properties:
+            id:
+              type: string
+              pattern: '^app_[A-Za-z0-9_-]+$'
+              example: app_demo
+            jobPosting:
+              $ref: '#/components/schemas/JobPostingReference'
+            candidate:
+              $ref: '#/components/schemas/CandidateReference'
+            state:
+              type: string
+              enum: [DRAFT, SUBMITTED, UNDER_REVIEW, INTERVIEW, OFFER, HIRED, REJECTED, WITHDRAWN]
+              example: SUBMITTED
+            timeline:
+              type: array
+              items:
+                $ref: '#/components/schemas/TimelineEvent'
+            attachments:
+              type: array
+              items:
+                $ref: '#/components/schemas/Attachment'
+            extensions:
+              type: object
+
+    JobPostingReference:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          pattern: '^jp_[A-Za-z0-9_-]+$'
+
+    CandidateReference:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          pattern: '^cand_[A-Za-z0-9_-]+$'
+
+    TimelineEvent:
+      type: object
+      required:
+        - event
+        - at
+      properties:
+        event:
+          type: string
+          example: SUBMITTED
+        at:
+          type: string
+          format: date-time
+        by:
+          type: string
+          example: cand_demo
+
+    Attachment:
+      type: object
+      required:
+        - type
+        - id
+      properties:
+        type:
+          type: string
+          enum: [RESUME, COVER_LETTER, PORTFOLIO, OTHER]
+        id:
+          type: string
+
+    CreateApplicationRequest:
+      type: object
+      required:
+        - jobPosting
+        - candidate
+        - consentScopes
+      properties:
+        jobPosting:
+          $ref: '#/components/schemas/JobPostingReference'
+        candidate:
+          $ref: '#/components/schemas/CandidateReference'
+        profile:
+          $ref: '#/components/schemas/CandidateProfile'
+        consentScopes:
+          type: array
+          items:
+            type: string
+            enum: [SHARE_CONTACT, SHARE_RESUME, SHARE_CREDENTIALS, SHARE_TRANSCRIPTS, SHARE_INTERVIEW_FEEDBACK]
+        attachments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attachment'
+
+    CandidateProfile:
+      type: object
+      properties:
+        resume:
+          type: string
+        credentials:
+          type: array
+          items:
+            type: string
+        skills:
+          type: array
+          items:
+            type: string
+        experience:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkExperience'
+
+    WorkExperience:
+      type: object
+      properties:
+        company:
+          type: string
+        position:
+          type: string
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        description:
+          type: string
+
+    ApplicationCreated:
+      type: object
+      required:
+        - id
+        - state
+        - status_url
+      properties:
+        id:
+          type: string
+          pattern: '^app_[A-Za-z0-9_-]+$'
+        state:
+          type: string
+          enum: [SUBMITTED]
+        status_url:
+          type: string
+          format: uri
+
+    UpdateApplicationRequest:
+      type: object
+      properties:
+        state:
+          type: string
+          enum: [DRAFT, SUBMITTED, UNDER_REVIEW, INTERVIEW, OFFER, HIRED, REJECTED, WITHDRAWN]
+        attachments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attachment'
+
+    InterviewAvailability:
+      type: object
+      required:
+        - application_id
+        - slots
+      properties:
+        application_id:
+          type: string
+          pattern: '^app_[A-Za-z0-9_-]+$'
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimeSlot'
+
+    TimeSlot:
+      type: object
+      required:
+        - start
+        - end
+        - timezone
+      properties:
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+        interviewer:
+          type: string
+
+    BookInterviewRequest:
+      type: object
+      required:
+        - application_id
+        - slot
+      properties:
+        application_id:
+          type: string
+          pattern: '^app_[A-Za-z0-9_-]+$'
+        slot:
+          $ref: '#/components/schemas/TimeSlot'
+        notes:
+          type: string
+
+    Interview:
+      type: object
+      required:
+        - id
+        - application_id
+        - status
+        - scheduled_at
+      properties:
+        id:
+          type: string
+          pattern: '^int_[A-Za-z0-9_-]+$'
+        application_id:
+          type: string
+          pattern: '^app_[A-Za-z0-9_-]+$'
+        status:
+          type: string
+          enum: [SCHEDULED, COMPLETED, CANCELLED, NO_SHOW]
+        scheduled_at:
+          type: string
+          format: date-time
+        duration:
+          type: integer
+          description: Duration in minutes
+        interviewer:
+          type: string
+        meeting_url:
+          type: string
+          format: uri
+        notes:
+          type: string
+
+    Offer:
+      allOf:
+        - $ref: 'https://spec.arp.dev/schemas/offer.v1.json'
+        - type: object
+          properties:
+            id:
+              type: string
+              pattern: '^ofr_[A-Za-z0-9_-]+$'
+            applicationId:
+              type: string
+              pattern: '^app_[A-Za-z0-9_-]+$'
+            state:
+              type: string
+              enum: [DRAFT, SENT, ACCEPTED, DECLINED, COUNTERED, EXPIRED]
+            terms:
+              $ref: '#/components/schemas/OfferTerms'
+            createdAt:
+              type: string
+              format: date-time
+            expiresAt:
+              type: string
+              format: date-time
+
+    OfferTerms:
+      type: object
+      required:
+        - currency
+        - base
+      properties:
+        currency:
+          type: string
+          example: USD
+        base:
+          type: number
+          example: 120000
+        bonus:
+          type: number
+        equity:
+          $ref: '#/components/schemas/Equity'
+        benefits:
+          type: array
+          items:
+            type: string
+        startDate:
+          type: string
+          format: date
+        location:
+          type: string
+
+    Equity:
+      type: object
+      properties:
+        units:
+          type: number
+        type:
+          type: string
+          enum: [STOCK_OPTIONS, RSU, RESTRICTED_STOCK]
+        vestingSchedule:
+          type: string
+
+    CreateOfferRequest:
+      type: object
+      required:
+        - applicationId
+        - terms
+      properties:
+        applicationId:
+          type: string
+          pattern: '^app_[A-Za-z0-9_-]+$'
+        terms:
+          $ref: '#/components/schemas/OfferTerms'
+        expiresAt:
+          type: string
+          format: date-time
+
+    OfferActionRequest:
+      type: object
+      required:
+        - action
+      properties:
+        action:
+          type: string
+          enum: [ACCEPT, DECLINE, COUNTER]
+        proposed:
+          $ref: '#/components/schemas/OfferTerms'
+        reason:
+          type: string
+
+    Contract:
+      type: object
+      required:
+        - id
+        - offerId
+        - status
+        - createdAt
+      properties:
+        id:
+          type: string
+          pattern: '^ctr_[A-Za-z0-9_-]+$'
+        offerId:
+          type: string
+          pattern: '^ofr_[A-Za-z0-9_-]+$'
+        status:
+          type: string
+          enum: [DRAFT, PENDING_SIGNATURE, SIGNED, EXECUTED]
+        documentUrl:
+          type: string
+          format: uri
+        signedAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+
+    CreateContractRequest:
+      type: object
+      required:
+        - offerId
+      properties:
+        offerId:
+          type: string
+          pattern: '^ofr_[A-Za-z0-9_-]+$'
+        template:
+          type: string
+
+    Consent:
+      allOf:
+        - $ref: 'https://spec.arp.dev/schemas/consent.v1.json'
+        - type: object
+          properties:
+            id:
+              type: string
+              pattern: '^cons_[A-Za-z0-9_-]+$'
+            candidateId:
+              type: string
+              pattern: '^cand_[A-Za-z0-9_-]+$'
+            scopes:
+              type: array
+              items:
+                type: string
+                enum: [SHARE_CONTACT, SHARE_RESUME, SHARE_CREDENTIALS, SHARE_TRANSCRIPTS, SHARE_INTERVIEW_FEEDBACK]
+            grantedAt:
+              type: string
+              format: date-time
+            expiresAt:
+              type: string
+              format: date-time
+
+    CreateConsentRequest:
+      type: object
+      required:
+        - candidateId
+        - scopes
+      properties:
+        candidateId:
+          type: string
+          pattern: '^cand_[A-Za-z0-9_-]+$'
+        scopes:
+          type: array
+          items:
+            type: string
+            enum: [SHARE_CONTACT, SHARE_RESUME, SHARE_CREDENTIALS, SHARE_TRANSCRIPTS, SHARE_INTERVIEW_FEEDBACK]
+        expiresAt:
+          type: string
+          format: date-time
+
+    Error:
+      type: object
+      required:
+        - type
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          format: uri
+          example: https://spec.arp.dev/errors/invalid-request
+        title:
+          type: string
+          example: Invalid Request
+        status:
+          type: integer
+          example: 400
+        detail:
+          type: string
+          example: The request body is invalid
+        instance:
+          type: string
+          format: uri
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationError'
+
+    ValidationError:
+      type: object
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+          example: jobPosting.id
+        message:
+          type: string
+          example: This field is required
+        code:
+          type: string
+          example: required
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/problem+json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - type: object
+                properties:
+                  status:
+                    const: 404
+                  title:
+                    const: Not Found
+
+    Conflict:
+      description: Resource conflict
+      content:
+        application/problem+json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - type: object
+                properties:
+                  status:
+                    const: 409
+                  title:
+                    const: Conflict
+
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/problem+json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - type: object
+                properties:
+                  status:
+                    const: 500
+                  title:
+                    const: Internal Server Error
+
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Idempotency key for the request
+      schema:
+        type: string
+        pattern: '^[a-zA-Z0-9_-]+$'
+
+tags:
+  - name: Job Postings
+    description: Job posting management
+  - name: Applications
+    description: Application management
+  - name: Interviews
+    description: Interview scheduling
+  - name: Offers
+    description: Offer management
+  - name: Contracts
+    description: Contract management
+  - name: Consents
+    description: Consent management

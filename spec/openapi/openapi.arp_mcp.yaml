@@ -1,0 +1,731 @@
+openapi: 3.1.0
+info:
+  title: Agentic Recruitment Protocol (ARP) - MCP API
+  description: |
+    The Agentic Recruitment Protocol (ARP) MCP (Model Context Protocol) API provides JSON-RPC 2.0 procedures for AI agents to interact with recruitment systems.
+    
+    This API enables AI agents to search jobs, create applications, book interviews, verify credentials, and manage the recruitment workflow programmatically.
+  version: 0.1.0
+  contact:
+    name: ARP Maintainers
+    url: https://github.com/jinzaix/agentic-recruitment-protocol
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
+  x-website: https://agenticrecruitment.dev
+
+servers:
+  - url: https://mcp.agenticrecruitment.dev/v1
+    description: Production MCP server
+  - url: https://mcp-staging.agenticrecruitment.dev/v1
+    description: Staging MCP server
+  - url: http://localhost:8787/mcp
+    description: Mock MCP server for development
+
+security:
+  - BearerAuth: []
+  - ApiKeyAuth: []
+
+paths:
+  /mcp:
+    post:
+      summary: MCP JSON-RPC 2.0 Endpoint
+      description: |
+        Single endpoint for all MCP procedures using JSON-RPC 2.0 protocol.
+        All ARP MCP procedures are invoked through this endpoint with different method names.
+      operationId: mcpProcedure
+      tags:
+        - MCP Procedures
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JSONRPCRequest'
+            examples:
+              searchJobs:
+                summary: Search Jobs Example
+                value:
+                  jsonrpc: "2.0"
+                  id: 1
+                  method: "searchJobs"
+                  params:
+                    query: "backend engineer"
+                    location: "San Francisco"
+                    employmentType: ["FULL_TIME"]
+              createApplication:
+                summary: Create Application Example
+                value:
+                  jsonrpc: "2.0"
+                  id: 2
+                  method: "createApplication"
+                  params:
+                    jobPostingId: "jp_demo"
+                    candidateId: "cand_ai"
+                    profile:
+                      resume: "res_demo"
+                      credentials: ["vc_ed_1", "vc_sk_1"]
+                    consentScopes: ["SHARE_RESUME", "SHARE_CONTACT"]
+              bookInterview:
+                summary: Book Interview Example
+                value:
+                  jsonrpc: "2.0"
+                  id: 3
+                  method: "bookInterview"
+                  params:
+                    applicationId: "app_demo"
+                    slot: "2024-10-15T14:00:00Z"
+                    timezone: "UTC"
+              verifyCredential:
+                summary: Verify Credential Example
+                value:
+                  jsonrpc: "2.0"
+                  id: 4
+                  method: "verifyCredential"
+                  params:
+                    vcId: "vc_education_123"
+                    credentialType: "EDUCATION"
+      responses:
+        '200':
+          description: JSON-RPC 2.0 response
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/JSONRPCSuccessResponse'
+                  - $ref: '#/components/schemas/JSONRPCErrorResponse'
+              examples:
+                searchJobsSuccess:
+                  summary: Search Jobs Success Response
+                  value:
+                    jsonrpc: "2.0"
+                    id: 1
+                    result:
+                      items:
+                        - id: "jp_demo"
+                          title: "Senior Backend Engineer"
+                          organization:
+                            id: "org_demo"
+                            name: "Demo Inc."
+                          employmentType: ["FULL_TIME"]
+                          postedAt: "2025-10-08T10:45:01.844Z"
+                      count: 1
+                createApplicationSuccess:
+                  summary: Create Application Success Response
+                  value:
+                    jsonrpc: "2.0"
+                    id: 2
+                    result:
+                      id: "app_a7aVAL"
+                      jobPosting:
+                        id: "jp_demo"
+                      candidate:
+                        id: "cand_ai"
+                      state: "SUBMITTED"
+                      timeline:
+                        - event: "SUBMITTED"
+                          at: "2025-10-08T10:45:28.256Z"
+                bookInterviewSuccess:
+                  summary: Book Interview Success Response
+                  value:
+                    jsonrpc: "2.0"
+                    id: 3
+                    result:
+                      interviewId: "int_gmZoPE"
+                      slot: "2024-10-15T14:00:00Z"
+                      status: "BOOKED"
+                verifyCredentialSuccess:
+                  summary: Verify Credential Success Response
+                  value:
+                    jsonrpc: "2.0"
+                    id: 4
+                    result:
+                      vcId: "vc_education_123"
+                      valid: true
+                      checkedAt: "2025-10-08T10:45:31.236Z"
+                methodNotFoundError:
+                  summary: Method Not Found Error
+                  value:
+                    jsonrpc: "2.0"
+                    id: 1
+                    error:
+                      code: -32601
+                      message: "Method not found"
+                invalidParamsError:
+                  summary: Invalid Parameters Error
+                  value:
+                    jsonrpc: "2.0"
+                    id: 2
+                    error:
+                      code: -32602
+                      message: "Invalid params"
+                      data:
+                        field: "jobPostingId"
+                        message: "This field is required"
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JSONRPCErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JSONRPCErrorResponse'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+
+  schemas:
+    JSONRPCRequest:
+      type: object
+      required:
+        - jsonrpc
+        - id
+        - method
+      properties:
+        jsonrpc:
+          type: string
+          enum: ["2.0"]
+        id:
+          oneOf:
+            - type: string
+            - type: number
+            - type: null
+        method:
+          type: string
+          enum: [searchJobs, createApplication, getApplication, bookInterview, createOffer, verifyCredential]
+        params:
+          type: object
+          description: Method-specific parameters
+
+    JSONRPCSuccessResponse:
+      type: object
+      required:
+        - jsonrpc
+        - id
+        - result
+      properties:
+        jsonrpc:
+          type: string
+          enum: ["2.0"]
+        id:
+          oneOf:
+            - type: string
+            - type: number
+            - type: null
+        result:
+          type: object
+          description: Method-specific result object
+
+    JSONRPCErrorResponse:
+      type: object
+      required:
+        - jsonrpc
+        - id
+        - error
+      properties:
+        jsonrpc:
+          type: string
+          enum: ["2.0"]
+        id:
+          oneOf:
+            - type: string
+            - type: number
+            - type: null
+        error:
+          $ref: '#/components/schemas/JSONRPCError'
+
+    JSONRPCError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          description: JSON-RPC 2.0 error code
+          enum: [-32700, -32600, -32601, -32602, -32603]
+        message:
+          type: string
+          description: Error message
+        data:
+          type: object
+          description: Additional error data
+
+    # Method-specific schemas
+    SearchJobsParams:
+      type: object
+      properties:
+        query:
+          type: string
+          description: Search query
+          example: "backend engineer"
+        location:
+          type: string
+          description: Location filter
+          example: "San Francisco"
+        employmentType:
+          type: array
+          items:
+            type: string
+            enum: [FULL_TIME, PART_TIME, CONTRACT, INTERNSHIP]
+          description: Employment type filter
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+          description: Maximum number of results
+        offset:
+          type: integer
+          minimum: 0
+          default: 0
+          description: Number of results to skip
+
+    SearchJobsResult:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobPosting'
+        count:
+          type: integer
+          description: Total number of matching job postings
+
+    CreateApplicationParams:
+      type: object
+      required:
+        - jobPostingId
+        - candidateId
+      properties:
+        jobPostingId:
+          type: string
+          pattern: '^jp_[A-Za-z0-9_-]+$'
+          description: Job posting ID
+        candidateId:
+          type: string
+          pattern: '^cand_[A-Za-z0-9_-]+$'
+          description: Candidate ID
+        profile:
+          $ref: '#/components/schemas/CandidateProfile'
+        consentScopes:
+          type: array
+          items:
+            type: string
+            enum: [SHARE_CONTACT, SHARE_RESUME, SHARE_CREDENTIALS, SHARE_TRANSCRIPTS, SHARE_INTERVIEW_FEEDBACK]
+          description: Consent scopes granted by candidate
+        attachments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attachment'
+
+    CreateApplicationResult:
+      type: object
+      required:
+        - id
+        - jobPosting
+        - candidate
+        - state
+        - timeline
+      properties:
+        id:
+          type: string
+          pattern: '^app_[A-Za-z0-9_-]+$'
+        jobPosting:
+          $ref: '#/components/schemas/JobPostingReference'
+        candidate:
+          $ref: '#/components/schemas/CandidateReference'
+        state:
+          type: string
+          enum: [SUBMITTED]
+        timeline:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimelineEvent'
+
+    GetApplicationParams:
+      type: object
+      required:
+        - applicationId
+      properties:
+        applicationId:
+          type: string
+          pattern: '^app_[A-Za-z0-9_-]+$'
+          description: Application ID
+
+    GetApplicationResult:
+      $ref: '#/components/schemas/Application'
+
+    BookInterviewParams:
+      type: object
+      required:
+        - applicationId
+        - slot
+      properties:
+        applicationId:
+          type: string
+          pattern: '^app_[A-Za-z0-9_-]+$'
+          description: Application ID
+        slot:
+          type: string
+          format: date-time
+          description: Interview time slot
+        timezone:
+          type: string
+          description: Timezone for the interview
+          example: "UTC"
+        notes:
+          type: string
+          description: Additional notes for the interview
+
+    BookInterviewResult:
+      type: object
+      required:
+        - interviewId
+        - slot
+        - status
+      properties:
+        interviewId:
+          type: string
+          pattern: '^int_[A-Za-z0-9_-]+$'
+        slot:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [BOOKED, CONFIRMED, CANCELLED]
+        meetingUrl:
+          type: string
+          format: uri
+          description: Video meeting URL
+        interviewer:
+          type: string
+          description: Interviewer name or ID
+
+    CreateOfferParams:
+      type: object
+      required:
+        - applicationId
+        - terms
+      properties:
+        applicationId:
+          type: string
+          pattern: '^app_[A-Za-z0-9_-]+$'
+          description: Application ID
+        terms:
+          $ref: '#/components/schemas/OfferTerms'
+        expiresAt:
+          type: string
+          format: date-time
+          description: Offer expiration date
+
+    CreateOfferResult:
+      $ref: '#/components/schemas/Offer'
+
+    VerifyCredentialParams:
+      type: object
+      required:
+        - vcId
+      properties:
+        vcId:
+          type: string
+          description: Verifiable credential ID
+        credentialType:
+          type: string
+          enum: [EDUCATION, SKILL, EXPERIENCE, IDENTITY]
+          description: Type of credential
+        issuerId:
+          type: string
+          description: Credential issuer ID
+
+    VerifyCredentialResult:
+      type: object
+      required:
+        - vcId
+        - valid
+        - checkedAt
+      properties:
+        vcId:
+          type: string
+          description: Verifiable credential ID
+        valid:
+          type: boolean
+          description: Whether the credential is valid
+        checkedAt:
+          type: string
+          format: date-time
+          description: When the credential was checked
+        issuer:
+          type: string
+          description: Credential issuer
+        issuedAt:
+          type: string
+          format: date-time
+          description: When the credential was issued
+        expiresAt:
+          type: string
+          format: date-time
+          description: When the credential expires
+        details:
+          type: object
+          description: Additional credential details
+
+    # Shared schemas (referenced from REST API)
+    JobPosting:
+      type: object
+      required:
+        - id
+        - title
+        - organization
+        - employmentType
+        - postedAt
+      properties:
+        id:
+          type: string
+          pattern: '^jp_[A-Za-z0-9_-]+$'
+        title:
+          type: string
+        organization:
+          $ref: '#/components/schemas/Organization'
+        employmentType:
+          type: array
+          items:
+            type: string
+            enum: [FULL_TIME, PART_TIME, CONTRACT, INTERNSHIP]
+        location:
+          type: string
+        description:
+          type: string
+        requirements:
+          type: array
+          items:
+            type: string
+        benefits:
+          type: array
+          items:
+            type: string
+        salary:
+          $ref: '#/components/schemas/SalaryRange'
+        postedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+
+    Organization:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        website:
+          type: string
+          format: uri
+        logo:
+          type: string
+          format: uri
+
+    SalaryRange:
+      type: object
+      properties:
+        currency:
+          type: string
+        min:
+          type: number
+        max:
+          type: number
+        equity:
+          type: boolean
+          default: false
+
+    JobPostingReference:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          pattern: '^jp_[A-Za-z0-9_-]+$'
+
+    CandidateReference:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          pattern: '^cand_[A-Za-z0-9_-]+$'
+
+    CandidateProfile:
+      type: object
+      properties:
+        resume:
+          type: string
+        credentials:
+          type: array
+          items:
+            type: string
+        skills:
+          type: array
+          items:
+            type: string
+        experience:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkExperience'
+
+    WorkExperience:
+      type: object
+      properties:
+        company:
+          type: string
+        position:
+          type: string
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        description:
+          type: string
+
+    Attachment:
+      type: object
+      required:
+        - type
+        - id
+      properties:
+        type:
+          type: string
+          enum: [RESUME, COVER_LETTER, PORTFOLIO, OTHER]
+        id:
+          type: string
+
+    TimelineEvent:
+      type: object
+      required:
+        - event
+        - at
+      properties:
+        event:
+          type: string
+        at:
+          type: string
+          format: date-time
+        by:
+          type: string
+
+    Application:
+      type: object
+      required:
+        - id
+        - jobPosting
+        - candidate
+        - state
+      properties:
+        id:
+          type: string
+          pattern: '^app_[A-Za-z0-9_-]+$'
+        jobPosting:
+          $ref: '#/components/schemas/JobPostingReference'
+        candidate:
+          $ref: '#/components/schemas/CandidateReference'
+        state:
+          type: string
+          enum: [DRAFT, SUBMITTED, UNDER_REVIEW, INTERVIEW, OFFER, HIRED, REJECTED, WITHDRAWN]
+        timeline:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimelineEvent'
+        attachments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attachment'
+        extensions:
+          type: object
+
+    Offer:
+      type: object
+      required:
+        - id
+        - applicationId
+        - state
+        - terms
+      properties:
+        id:
+          type: string
+          pattern: '^ofr_[A-Za-z0-9_-]+$'
+        applicationId:
+          type: string
+          pattern: '^app_[A-Za-z0-9_-]+$'
+        state:
+          type: string
+          enum: [DRAFT, SENT, ACCEPTED, DECLINED, COUNTERED, EXPIRED]
+        terms:
+          $ref: '#/components/schemas/OfferTerms'
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+
+    OfferTerms:
+      type: object
+      required:
+        - currency
+        - base
+      properties:
+        currency:
+          type: string
+        base:
+          type: number
+        bonus:
+          type: number
+        equity:
+          $ref: '#/components/schemas/Equity'
+        benefits:
+          type: array
+          items:
+            type: string
+        startDate:
+          type: string
+          format: date
+        location:
+          type: string
+
+    Equity:
+      type: object
+      properties:
+        units:
+          type: number
+        type:
+          type: string
+          enum: [STOCK_OPTIONS, RSU, RESTRICTED_STOCK]
+        vestingSchedule:
+          type: string
+
+tags:
+  - name: MCP Procedures
+    description: Model Context Protocol procedures for AI agent integration

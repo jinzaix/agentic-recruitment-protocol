@@ -1,0 +1,16 @@
+{
+  "applicationId": "app_demo",
+  "terms": {
+    "currency": "JPY",
+    "base": 12000000,
+    "bonus": 1000000,
+    "equity": {
+      "units": 1000,
+      "type": "RSU"
+    },
+    "benefits": [
+      "Health",
+      "Pension"
+    ]
+  }
+}

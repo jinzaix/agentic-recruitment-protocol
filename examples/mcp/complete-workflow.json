@@ -1,0 +1,209 @@
+{
+  "description": "Complete MCP workflow example for AI agent integration",
+  "steps": [
+    {
+      "step": 1,
+      "action": "Search Jobs",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "searchJobs",
+        "params": {
+          "query": "senior backend engineer",
+          "location": "San Francisco",
+          "employmentType": ["FULL_TIME"],
+          "limit": 10
+        }
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "items": [
+            {
+              "id": "jp_demo",
+              "title": "Senior Backend Engineer",
+              "organization": {
+                "id": "org_demo",
+                "name": "Demo Inc."
+              },
+              "employmentType": ["FULL_TIME"],
+              "location": "San Francisco, CA",
+              "postedAt": "2025-10-08T10:45:01.844Z"
+            }
+          ],
+          "count": 1
+        }
+      }
+    },
+    {
+      "step": 2,
+      "action": "Create Application",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "createApplication",
+        "params": {
+          "jobPostingId": "jp_demo",
+          "candidateId": "cand_ai",
+          "profile": {
+            "resume": "res_ai_candidate",
+            "credentials": [
+              "vc_education_masters",
+              "vc_skill_python",
+              "vc_skill_aws"
+            ],
+            "skills": [
+              "Python",
+              "AWS",
+              "Docker",
+              "Kubernetes",
+              "PostgreSQL"
+            ]
+          },
+          "consentScopes": [
+            "SHARE_RESUME",
+            "SHARE_CREDENTIALS",
+            "SHARE_CONTACT"
+          ]
+        }
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "id": "app_ai_123",
+          "jobPosting": {
+            "id": "jp_demo"
+          },
+          "candidate": {
+            "id": "cand_ai"
+          },
+          "state": "SUBMITTED",
+          "timeline": [
+            {
+              "event": "SUBMITTED",
+              "at": "2025-10-08T10:45:28.256Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": 3,
+      "action": "Verify Credentials",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "verifyCredential",
+        "params": {
+          "vcId": "vc_education_masters",
+          "credentialType": "EDUCATION"
+        }
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "vcId": "vc_education_masters",
+          "valid": true,
+          "checkedAt": "2025-10-08T10:45:31.236Z",
+          "issuer": "Stanford University",
+          "issuedAt": "2023-06-15T00:00:00Z",
+          "expiresAt": "2033-06-15T00:00:00Z",
+          "details": {
+            "degree": "Master of Science",
+            "field": "Computer Science",
+            "gpa": "3.8"
+          }
+        }
+      }
+    },
+    {
+      "step": 4,
+      "action": "Book Interview",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "bookInterview",
+        "params": {
+          "applicationId": "app_ai_123",
+          "slot": "2024-10-15T14:00:00Z",
+          "timezone": "UTC",
+          "notes": "Prefer morning slots, available weekdays"
+        }
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "interviewId": "int_ai_456",
+          "slot": "2024-10-15T14:00:00Z",
+          "status": "BOOKED",
+          "meetingUrl": "https://meet.company.com/interview/int_ai_456",
+          "interviewer": "John Smith (Engineering Manager)"
+        }
+      }
+    },
+    {
+      "step": 5,
+      "action": "Create Offer",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "createOffer",
+        "params": {
+          "applicationId": "app_ai_123",
+          "terms": {
+            "currency": "USD",
+            "base": 180000,
+            "bonus": 30000,
+            "equity": {
+              "units": 2000,
+              "type": "RSU"
+            },
+            "benefits": [
+              "Health Insurance",
+              "Dental Insurance",
+              "401k Matching",
+              "Stock Options",
+              "Flexible PTO"
+            ],
+            "startDate": "2024-11-01",
+            "location": "San Francisco, CA"
+          },
+          "expiresAt": "2024-10-25T23:59:59Z"
+        }
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "result": {
+          "id": "ofr_ai_789",
+          "applicationId": "app_ai_123",
+          "state": "SENT",
+          "terms": {
+            "currency": "USD",
+            "base": 180000,
+            "bonus": 30000,
+            "equity": {
+              "units": 2000,
+              "type": "RSU"
+            },
+            "benefits": [
+              "Health Insurance",
+              "Dental Insurance",
+              "401k Matching",
+              "Stock Options",
+              "Flexible PTO"
+            ],
+            "startDate": "2024-11-01",
+            "location": "San Francisco, CA"
+          },
+          "createdAt": "2025-10-08T10:45:45.123Z",
+          "expiresAt": "2024-10-25T23:59:59Z"
+        }
+      }
+    }
+  ]
+}

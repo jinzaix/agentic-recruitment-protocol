@@ -1,0 +1,14 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "createApplication",
+  "params": {
+    "jobPostingId": "jp_demo",
+    "candidateId": "cand_demo",
+    "resumeId": "res_demo",
+    "credentialIds": [
+      "vc1",
+      "vc2"
+    ]
+  }
+}

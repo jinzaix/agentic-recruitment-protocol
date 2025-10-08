@@ -1,0 +1,19 @@
+{
+  "jobPosting": {
+    "id": "jp_demo"
+  },
+  "candidate": {
+    "id": "cand_demo"
+  },
+  "profile": {
+    "resume": "res_demo",
+    "credentials": [
+      "vc_ed_1",
+      "vc_sk_1"
+    ]
+  },
+  "consentScopes": [
+    "SHARE_RESUME",
+    "SHARE_CONTACT"
+  ]
+}

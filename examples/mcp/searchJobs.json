@@ -1,0 +1,12 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "searchJobs",
+  "params": {
+    "query": "engineer",
+    "location": "JP",
+    "employmentType": [
+      "FULL_TIME"
+    ]
+  }
+}

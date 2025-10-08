@@ -1,0 +1,173 @@
+{
+  "description": "Error response examples for ARP MCP API",
+  "errors": [
+    {
+      "scenario": "Method Not Found",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "unknownMethod",
+        "params": {}
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "error": {
+          "code": -32601,
+          "message": "Method not found"
+        }
+      }
+    },
+    {
+      "scenario": "Invalid Parameters",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "createApplication",
+        "params": {
+          "jobPostingId": "",
+          "candidateId": "cand_demo"
+        }
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "error": {
+          "code": -32602,
+          "message": "Invalid params",
+          "data": {
+            "field": "jobPostingId",
+            "message": "This field is required",
+            "code": "required"
+          }
+        }
+      }
+    },
+    {
+      "scenario": "Internal Error",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "searchJobs",
+        "params": {
+          "query": "error_trigger"
+        }
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "error": {
+          "code": -32603,
+          "message": "Internal error",
+          "data": {
+            "detail": "Database connection failed"
+          }
+        }
+      }
+    },
+    {
+      "scenario": "Parse Error",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "searchJobs",
+        "params": "invalid_json"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "error": {
+          "code": -32700,
+          "message": "Parse error"
+        }
+      }
+    },
+    {
+      "scenario": "Invalid Request",
+      "request": {
+        "jsonrpc": "1.0",
+        "id": 5,
+        "method": "searchJobs",
+        "params": {}
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "error": {
+          "code": -32600,
+          "message": "Invalid Request"
+        }
+      }
+    },
+    {
+      "scenario": "Resource Not Found",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "getApplication",
+        "params": {
+          "applicationId": "app_nonexistent"
+        }
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "error": {
+          "code": -32004,
+          "message": "Resource not found",
+          "data": {
+            "resource": "application",
+            "id": "app_nonexistent"
+          }
+        }
+      }
+    },
+    {
+      "scenario": "Authentication Required",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "method": "createApplication",
+        "params": {
+          "jobPostingId": "jp_private",
+          "candidateId": "cand_demo"
+        }
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "error": {
+          "code": -32001,
+          "message": "Authentication required",
+          "data": {
+            "detail": "Valid authentication token required"
+          }
+        }
+      }
+    },
+    {
+      "scenario": "Rate Limit Exceeded",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "method": "searchJobs",
+        "params": {
+          "query": "engineer"
+        }
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "error": {
+          "code": -32002,
+          "message": "Rate limit exceeded",
+          "data": {
+            "retryAfter": 60,
+            "limit": 100,
+            "remaining": 0
+          }
+        }
+      }
+    }
+  ]
+}

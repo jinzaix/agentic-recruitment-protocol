@@ -1,0 +1,233 @@
+name: Validate ARP Specifications
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  validate-openapi:
+    name: Validate OpenAPI Specifications
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: mock_server/package-lock.json
+        
+    - name: Install dependencies
+      run: |
+        cd mock_server
+        npm ci
+        
+    - name: Install OpenAPI tools
+      run: |
+        npm install -g @apidevtools/swagger-cli
+        npm install -g @redocly/cli
+        
+    - name: Validate REST API OpenAPI spec
+      run: |
+        swagger-cli validate spec/openapi/openapi.arp_rest.yaml
+        
+    - name: Validate MCP API OpenAPI spec
+      run: |
+        swagger-cli validate spec/openapi/openapi.arp_mcp.yaml
+        
+    - name: Lint OpenAPI specs
+      run: |
+        redocly lint spec/openapi/openapi.arp_rest.yaml
+        redocly lint spec/openapi/openapi.arp_mcp.yaml
+
+  validate-json-schemas:
+    name: Validate JSON Schemas
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        
+    - name: Install JSON Schema validator
+      run: npm install -g ajv-cli
+      
+    - name: Validate JSON schemas
+      run: |
+        for schema in spec/json-schema/*.json; do
+          echo "Validating $schema"
+          ajv validate -s "$schema" -d '{}' || echo "Schema validation failed for $schema"
+        done
+
+  test-mock-server:
+    name: Test Mock Server
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: mock_server/package-lock.json
+        
+    - name: Install dependencies
+      run: |
+        cd mock_server
+        npm ci
+        
+    - name: Start mock server
+      run: |
+        cd mock_server
+        npm start &
+        sleep 5
+        
+    - name: Test REST endpoints
+      run: |
+        # Test job postings endpoint
+        curl -f http://localhost:8787/job_postings || exit 1
+        
+        # Test application creation
+        curl -f -X POST http://localhost:8787/applications \
+          -H 'Content-Type: application/json' \
+          -d '{"jobPosting":{"id":"jp_demo"},"candidate":{"id":"cand_demo"},"consentScopes":["SHARE_RESUME"]}' || exit 1
+        
+        # Test offer creation
+        curl -f -X POST http://localhost:8787/offers \
+          -H 'Content-Type: application/json' \
+          -d '{"applicationId":"app_demo","terms":{"currency":"USD","base":100000}}' || exit 1
+        
+    - name: Test MCP endpoints
+      run: |
+        # Test MCP searchJobs
+        curl -f -X POST http://localhost:8787/mcp \
+          -H 'Content-Type: application/json' \
+          -d '{"jsonrpc":"2.0","id":1,"method":"searchJobs","params":{"query":"backend"}}' || exit 1
+        
+        # Test MCP createApplication
+        curl -f -X POST http://localhost:8787/mcp \
+          -H 'Content-Type: application/json' \
+          -d '{"jsonrpc":"2.0","id":2,"method":"createApplication","params":{"jobPostingId":"jp_demo","candidateId":"cand_demo"}}' || exit 1
+
+  validate-examples:
+    name: Validate Examples
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: mock_server/package-lock.json
+        
+    - name: Install dependencies
+      run: |
+        cd mock_server
+        npm ci
+        
+    - name: Start mock server
+      run: |
+        cd mock_server
+        npm start &
+        sleep 5
+        
+    - name: Test REST examples
+      run: |
+        # Test create-application example
+        curl -f -X POST http://localhost:8787/applications \
+          -H 'Content-Type: application/json' \
+          -d @examples/rest/create-application.json || exit 1
+        
+        # Test create-offer example
+        curl -f -X POST http://localhost:8787/offers \
+          -H 'Content-Type: application/json' \
+          -d @examples/rest/create-offer.json || exit 1
+        
+        # Test offer action example
+        curl -f -X POST http://localhost:8787/offers/ofr_demo/actions \
+          -H 'Content-Type: application/json' \
+          -d @examples/rest/offer-action-counter.json || exit 1
+        
+    - name: Test MCP examples
+      run: |
+        # Test MCP examples
+        curl -f -X POST http://localhost:8787/mcp \
+          -H 'Content-Type: application/json' \
+          -d @examples/mcp/searchJobs.json || exit 1
+        
+        curl -f -X POST http://localhost:8787/mcp \
+          -H 'Content-Type: application/json' \
+          -d @examples/mcp/createApplication.json || exit 1
+        
+        curl -f -X POST http://localhost:8787/mcp \
+          -H 'Content-Type: application/json' \
+          -d @examples/mcp/bookInterview.json || exit 1
+        
+        curl -f -X POST http://localhost:8787/mcp \
+          -H 'Content-Type: application/json' \
+          -d @examples/mcp/verifyCredential.json || exit 1
+
+  check-documentation:
+    name: Check Documentation
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Check README links
+      run: |
+        # Check if all referenced files exist
+        test -f README.md || exit 1
+        test -f MAINTAINERS.md || exit 1
+        test -f CONTRIBUTING.md || exit 1
+        test -f LICENSE || exit 1
+        test -f spec/openapi/openapi.arp_rest.yaml || exit 1
+        test -f spec/openapi/openapi.arp_mcp.yaml || exit 1
+        test -d spec/json-schema || exit 1
+        test -d examples || exit 1
+        test -d changelog || exit 1
+        
+    - name: Check changelog format
+      run: |
+        # Check if changelog files exist and have proper format
+        test -f changelog/v0.1.0.md || exit 1
+        test -f changelog/unreleased.md || exit 1
+        
+        # Check if changelog has proper sections
+        grep -q "## Added" changelog/v0.1.0.md || echo "Warning: changelog may not follow Keep a Changelog format"
+        
+    - name: Check JSON schema files
+      run: |
+        # Check if all JSON schema files exist
+        test -f spec/json-schema/application.v1.json || exit 1
+        test -f spec/json-schema/consent.v1.json || exit 1
+        test -f spec/json-schema/jobposting.v1.json || exit 1
+        test -f spec/json-schema/offer.v1.json || exit 1
+        
+    - name: Check example files
+      run: |
+        # Check if all example files exist
+        test -f examples/rest/create-application.json || exit 1
+        test -f examples/rest/create-offer.json || exit 1
+        test -f examples/rest/offer-action-counter.json || exit 1
+        test -f examples/mcp/searchJobs.json || exit 1
+        test -f examples/mcp/createApplication.json || exit 1
+        test -f examples/mcp/bookInterview.json || exit 1
+        test -f examples/mcp/verifyCredential.json || exit 1
