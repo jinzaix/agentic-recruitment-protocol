@@ -2,7 +2,7 @@
 
 The **Agentic Recruitment Protocol (ARP)** is an interaction model and open standard for connecting candidates, their AI agents, employers, and recruitment services to complete hiring processes seamlessly.
 
-The specification is currently maintained by **Kamol Mavlonov** (@kamoljan) and **JINZ.AI** (@jinzaix) and is currently in `draft`.
+The specification is currently maintained by **JINZ.AI** (@jinzaix) and is currently in `draft`.
 
 * **For employers** — Reach more qualified candidates. Hire top talent by making your job postings available for discovery and application through AI agents—all while using your existing ATS infrastructure.
 * **For AI Agents** — Embed recruitment into your application. Let your users discover and apply to jobs directly in your application, without being the employer of record.
