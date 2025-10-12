@@ -134,7 +134,7 @@ The server returns standardized error responses:
 
 ```json
 {
-  "type": "https://spec.arp.dev/errors/invalid-request",
+  "type": "https://spec.agenticrecruitment.dev/errors/invalid-request",
   "title": "Invalid Request",
   "status": 400,
   "detail": "jobPosting.id is required"

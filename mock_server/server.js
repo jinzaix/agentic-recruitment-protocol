@@ -52,7 +52,7 @@ app.post('/applications', (req, res) => {
     // Basic validation
     if (!req.body.jobPosting?.id && !req.body.candidate?.id) {
       return res.status(400).json({
-        type: 'https://spec.arp.dev/errors/invalid-request',
+        type: 'https://spec.agenticrecruitment.dev/errors/invalid-request',
         title: 'Invalid Request',
         status: 400,
         detail: 'jobPosting.id and candidate.id are required'
@@ -73,7 +73,7 @@ app.post('/applications', (req, res) => {
   } catch (error) {
     console.error('Error creating application:', error);
     res.status(500).json({
-      type: 'https://spec.arp.dev/errors/internal-server-error',
+      type: 'https://spec.agenticrecruitment.dev/errors/internal-server-error',
       title: 'Internal Server Error',
       status: 500,
       detail: 'An error occurred while creating the application'

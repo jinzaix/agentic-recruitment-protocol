@@ -18,7 +18,7 @@
           "Content-Type": "application/problem+json"
         },
         "body": {
-          "type": "https://spec.arp.dev/errors/invalid-request",
+          "type": "https://spec.agenticrecruitment.dev/errors/invalid-request",
           "title": "Invalid Request",
           "status": 400,
           "detail": "jobPosting.id cannot be empty",
@@ -44,7 +44,7 @@
           "Content-Type": "application/problem+json"
         },
         "body": {
-          "type": "https://spec.arp.dev/errors/not-found",
+          "type": "https://spec.agenticrecruitment.dev/errors/not-found",
           "title": "Not Found",
           "status": 404,
           "detail": "Application with id 'app_nonexistent' not found"
@@ -71,7 +71,7 @@
           "Content-Type": "application/problem+json"
         },
         "body": {
-          "type": "https://spec.arp.dev/errors/conflict",
+          "type": "https://spec.agenticrecruitment.dev/errors/conflict",
           "title": "Conflict",
           "status": 409,
           "detail": "Application already exists for this candidate and job posting"
@@ -93,7 +93,7 @@
           "Content-Type": "application/problem+json"
         },
         "body": {
-          "type": "https://spec.arp.dev/errors/internal-server-error",
+          "type": "https://spec.agenticrecruitment.dev/errors/internal-server-error",
           "title": "Internal Server Error",
           "status": 500,
           "detail": "An unexpected error occurred while processing the request"
@@ -115,7 +115,7 @@
           "Content-Type": "application/problem+json"
         },
         "body": {
-          "type": "https://spec.arp.dev/errors/unauthorized",
+          "type": "https://spec.agenticrecruitment.dev/errors/unauthorized",
           "title": "Unauthorized",
           "status": 401,
           "detail": "Invalid or expired authentication token"
@@ -134,7 +134,7 @@
           "Content-Type": "application/problem+json"
         },
         "body": {
-          "type": "https://spec.arp.dev/errors/forbidden",
+          "type": "https://spec.agenticrecruitment.dev/errors/forbidden",
           "title": "Forbidden",
           "status": 403,
           "detail": "You do not have permission to access this resource"
@@ -154,7 +154,7 @@
           "Retry-After": "60"
         },
         "body": {
-          "type": "https://spec.arp.dev/errors/rate-limit-exceeded",
+          "type": "https://spec.agenticrecruitment.dev/errors/rate-limit-exceeded",
           "title": "Rate Limit Exceeded",
           "status": 429,
           "detail": "Too many requests. Please try again in 60 seconds"

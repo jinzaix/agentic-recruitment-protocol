@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://spec.arp.dev/schemas/application.v1.json",
+  "$id": "https://example.com/schemas/application.v1.json",
   "title": "Application",
   "type": "object",
   "required": [

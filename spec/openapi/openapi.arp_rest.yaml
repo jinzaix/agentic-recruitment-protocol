@@ -12,12 +12,12 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  x-website: https://agenticrecruitment.dev
+  x-website: https://example.com
 
 servers:
-  - url: https://api.agenticrecruitment.dev/v1
+  - url: https://api.example.com/v1
     description: Production server
-  - url: https://api-staging.agenticrecruitment.dev/v1
+  - url: https://api-staging.example.com/v1
     description: Staging server
   - url: http://localhost:8787
     description: Mock server for development
@@ -505,7 +505,7 @@ components:
 
     Application:
       allOf:
-        - $ref: 'https://spec.arp.dev/schemas/application.v1.json'
+        - $ref: 'https://example.com/schemas/application.v1.json'
         - type: object
           properties:
             id:
@@ -741,7 +741,7 @@ components:
 
     Offer:
       allOf:
-        - $ref: 'https://spec.arp.dev/schemas/offer.v1.json'
+        - $ref: 'https://example.com/schemas/offer.v1.json'
         - type: object
           properties:
             id:
@@ -867,7 +867,7 @@ components:
 
     Consent:
       allOf:
-        - $ref: 'https://spec.arp.dev/schemas/consent.v1.json'
+        - $ref: 'https://example.com/schemas/consent.v1.json'
         - type: object
           properties:
             id:
@@ -916,7 +916,7 @@ components:
         type:
           type: string
           format: uri
-          example: https://spec.arp.dev/errors/invalid-request
+          example: https://spec.example.com/errors/invalid-request
         title:
           type: string
           example: Invalid Request

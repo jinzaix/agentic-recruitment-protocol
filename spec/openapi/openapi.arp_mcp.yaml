@@ -12,12 +12,12 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  x-website: https://agenticrecruitment.dev
+  x-website: https://example.com
 
 servers:
-  - url: https://mcp.agenticrecruitment.dev/v1
+  - url: https://mcp.example.com/v1
     description: Production MCP server
-  - url: https://mcp-staging.agenticrecruitment.dev/v1
+  - url: https://mcp-staging.example.com/v1
     description: Staging MCP server
   - url: http://localhost:8787/mcp
     description: Mock MCP server for development
