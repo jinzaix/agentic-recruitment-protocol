@@ -1,0 +1,65 @@
+{
+  "id": "jp_senior_backend_engineer_2025",
+  "title": "Senior Backend Engineer",
+  "description": "We are looking for a senior backend engineer to join our growing team. You will be responsible for designing and implementing scalable microservices, optimizing database performance, and mentoring junior developers. This role offers the opportunity to work with cutting-edge technologies and make a significant impact on our platform architecture.",
+  "hiringOrganization": {
+    "id": "org_tech_corp",
+    "name": "TechCorp Inc.",
+    "sameAs": "https://techcorp.com",
+    "logo": "https://techcorp.com/logo.png"
+  },
+  "employmentType": ["FULL_TIME"],
+  "jobLocation": [
+    {
+      "jobLocationType": "ONSITE",
+      "address": {
+        "streetAddress": "123 Innovation Drive",
+        "addressLocality": "San Francisco",
+        "addressRegion": "CA",
+        "postalCode": "94105",
+        "addressCountry": "US"
+      }
+    }
+  ],
+  "baseSalary": {
+    "currency": "USD",
+    "value": {
+      "minValue": 120000,
+      "maxValue": 180000
+    },
+    "unitText": "YEAR"
+  },
+  "validThrough": "2025-04-27T23:59:59Z",
+  "directApply": true,
+  "requirements": [
+    {
+      "skill": "Node.js",
+      "level": "ADVANCED"
+    },
+    {
+      "skill": "PostgreSQL",
+      "level": "ADVANCED"
+    },
+    {
+      "skill": "Docker",
+      "level": "INTERMEDIATE"
+    },
+    {
+      "skill": "AWS",
+      "level": "INTERMEDIATE"
+    }
+  ],
+  "extensions": {
+    "department": "Engineering",
+    "team": "Backend Services",
+    "experienceLevel": "Senior",
+    "benefits": [
+      "Health insurance",
+      "Dental insurance",
+      "Vision insurance",
+      "401(k) matching",
+      "Flexible PTO",
+      "Stock options"
+    ]
+  }
+}

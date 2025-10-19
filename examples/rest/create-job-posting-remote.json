@@ -1,0 +1,81 @@
+{
+  "id": "jp_remote_frontend_developer_2025",
+  "title": "Remote Frontend Developer",
+  "description": "Join our distributed team as a remote frontend developer! You'll work on building beautiful, responsive user interfaces using React and TypeScript. This fully remote position offers flexibility and the opportunity to work with a global team of talented developers. We value work-life balance and provide all the tools you need to succeed from anywhere.",
+  "hiringOrganization": {
+    "id": "org_remote_tech",
+    "name": "RemoteTech Solutions",
+    "sameAs": "https://remotetech.com",
+    "logo": "https://remotetech.com/logo.png"
+  },
+  "employmentType": ["FULL_TIME", "CONTRACTOR"],
+  "jobLocation": [
+    {
+      "jobLocationType": "TELECOMMUTE"
+    }
+  ],
+  "applicantLocationRequirements": {
+    "allowedLocations": [
+      {
+        "addressCountry": "US"
+      },
+      {
+        "addressCountry": "CA"
+      },
+      {
+        "addressCountry": "GB"
+      },
+      {
+        "addressCountry": "DE"
+      }
+    ]
+  },
+  "baseSalary": {
+    "currency": "USD",
+    "value": {
+      "minValue": 80000,
+      "maxValue": 130000
+    },
+    "unitText": "YEAR"
+  },
+  "validThrough": "2025-05-15T23:59:59Z",
+  "directApply": true,
+  "requirements": [
+    {
+      "skill": "React",
+      "level": "ADVANCED"
+    },
+    {
+      "skill": "TypeScript",
+      "level": "ADVANCED"
+    },
+    {
+      "skill": "CSS",
+      "level": "ADVANCED"
+    },
+    {
+      "skill": "Jest",
+      "level": "INTERMEDIATE"
+    },
+    {
+      "skill": "Git",
+      "level": "ADVANCED"
+    }
+  ],
+  "extensions": {
+    "department": "Engineering",
+    "team": "Frontend",
+    "experienceLevel": "Mid-Level",
+    "timezone": "Flexible",
+    "benefits": [
+      "Remote work stipend",
+      "Health insurance",
+      "Dental insurance",
+      "Vision insurance",
+      "401(k) matching",
+      "Unlimited PTO",
+      "Learning budget",
+      "Home office setup"
+    ]
+  }
+}

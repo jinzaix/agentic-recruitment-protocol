@@ -54,6 +54,7 @@ Learn more at [agenticrecruitment.dev](https://agenticrecruitment.dev).
 | **JSON Schema**    | [spec/json-schema/](./spec/json-schema)                                                             | Data models for payloads, events, and reusable objects.            |
 | **Examples**       | [examples/](./examples)                                                                              | Sample requests, responses.                                        |
 | **Changelog**      | [changelog/](./changelog)                                                                            | API version history and breaking changes.                          |
+| **RFCs**           | [rfcs/](./rfcs)                                                                                      | Design documents and compatibility guides.                         |
 
 ---
 
@@ -129,6 +130,7 @@ curl -s -X POST http://localhost:8787/mcp \
 | JSON Schemas          | [spec/json-schema/](./spec/json-schema)                                                                                                                    |
 | RFCs                  | [rfcs/](./rfcs)                                                                                                                                            |
 | Examples              | [examples/](./examples)                                                                                                                                    |
+| Search Engine Compatibility | [RFC 0002](./rfcs/0002-search-engine-compatibility.md)                                                                                                |
 
 ---
 
@@ -159,6 +161,12 @@ curl -s -X POST http://localhost:8787/mcp \
 - **Data Minimization**: Share only necessary information
 - **Audit Trail**: Complete activity logging
 - **Secure Transmission**: Encrypted data exchange
+
+### SEO & Discoverability
+- **Search Engine Compatible**: Built with Schema.org structured data standards
+- **Search Engine Optimized**: Job postings appear in search engine results
+- **Rich Snippets**: Enhanced visibility with structured data markup
+- **Industry Standard**: Aligns with widely adopted Schema.org vocabulary
 
 ---
 

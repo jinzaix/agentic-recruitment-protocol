@@ -6,20 +6,29 @@
   "required": [
     "id",
     "title",
-    "organization",
+    "description",
+    "hiringOrganization",
     "employmentType",
-    "postedAt"
+    "datePosted",
+    "jobLocation"
   ],
   "properties": {
     "id": {
       "type": "string",
-      "pattern": "^jp_[A-Za-z0-9_-]+$"
+      "pattern": "^jp_[A-Za-z0-9_-]+$",
+      "description": "ARP-specific job posting identifier"
     },
     "title": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "The title of the job posting"
     },
-    "organization": {
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A description of the job posting"
+    },
+    "hiringOrganization": {
       "type": "object",
       "required": [
         "id",
@@ -27,10 +36,22 @@
       ],
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "ARP-specific organization identifier"
         },
         "name": {
-          "type": "string"
+          "type": "string",
+          "description": "The name of the hiring organization"
+        },
+        "sameAs": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL to the organization's homepage or profile"
+        },
+        "logo": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL to the organization's logo image"
         }
       },
       "additionalProperties": false
@@ -41,75 +62,153 @@
         "enum": [
           "FULL_TIME",
           "PART_TIME",
-          "CONTRACT",
+          "CONTRACTOR",
+          "TEMPORARY",
           "INTERN",
-          "TEMPORARY"
+          "VOLUNTEER",
+          "PER_DIEM",
+          "OTHER"
         ]
       },
-      "minItems": 1
+      "minItems": 1,
+      "description": "The type of employment for this job posting"
     },
-    "locations": {
+    "jobLocation": {
       "type": "array",
       "items": {
         "type": "object",
         "properties": {
-          "type": {
+          "jobLocationType": {
             "enum": [
+              "TELECOMMUTE",
               "ONSITE",
-              "REMOTE",
               "HYBRID"
-            ]
+            ],
+            "description": "The type of job location"
           },
-          "country": {
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 2
-          },
-          "region": {
-            "type": "string"
-          },
-          "city": {
-            "type": "string"
+          "address": {
+            "type": "object",
+            "properties": {
+              "streetAddress": {
+                "type": "string",
+                "description": "The street address"
+              },
+              "addressLocality": {
+                "type": "string",
+                "description": "The locality (city)"
+              },
+              "addressRegion": {
+                "type": "string",
+                "description": "The region (state/province)"
+              },
+              "postalCode": {
+                "type": "string",
+                "description": "The postal code"
+              },
+              "addressCountry": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 2,
+                "description": "The country code (ISO 3166-1 alpha-2)"
+              }
+            },
+            "additionalProperties": false
           }
         },
         "required": [
-          "type"
+          "jobLocationType"
         ],
         "additionalProperties": false
-      }
+      },
+      "minItems": 1,
+      "description": "The location(s) where the job is to be performed"
     },
-    "compensation": {
+    "applicantLocationRequirements": {
+      "type": "object",
+      "properties": {
+        "allowedLocations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "addressCountry": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 2
+              },
+              "addressRegion": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false,
+      "description": "Geographic restrictions for applicants"
+    },
+    "baseSalary": {
       "type": "object",
       "properties": {
         "currency": {
           "type": "string",
           "minLength": 3,
-          "maxLength": 3
+          "maxLength": 3,
+          "description": "The currency in which the salary is paid (ISO 4217)"
         },
-        "range": {
-          "type": "object",
-          "properties": {
-            "min": {
+        "value": {
+          "oneOf": [
+            {
               "type": "number",
               "minimum": 0
             },
-            "max": {
-              "type": "number",
-              "minimum": 0
+            {
+              "type": "object",
+              "properties": {
+                "minValue": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "maxValue": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "minValue",
+                "maxValue"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "min",
-            "max"
           ],
-          "additionalProperties": false
+          "description": "The salary value (single number or range)"
+        },
+        "unitText": {
+          "enum": [
+            "HOUR",
+            "WEEK",
+            "MONTH",
+            "YEAR"
+          ],
+          "description": "The unit of time for the salary"
         }
       },
       "required": [
         "currency",
-        "range"
+        "value",
+        "unitText"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "The base salary for the job"
+    },
+    "validThrough": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The date after which the job posting is no longer valid"
+    },
+    "directApply": {
+      "type": "boolean",
+      "description": "Whether users can apply directly for this job"
     },
     "requirements": {
       "type": "array",
@@ -132,18 +231,12 @@
           "skill"
         ],
         "additionalProperties": false
-      }
-    },
-    "postedAt": {
-      "type": "string",
-      "format": "date-time"
-    },
-    "validThrough": {
-      "type": "string",
-      "format": "date-time"
+      },
+      "description": "ARP-specific skill requirements for matching"
     },
     "extensions": {
-      "type": "object"
+      "type": "object",
+      "description": "Custom fields for ARP-specific functionality"
     }
   },
   "additionalProperties": false

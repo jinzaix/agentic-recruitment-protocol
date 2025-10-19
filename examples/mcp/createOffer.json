@@ -1,0 +1,27 @@
+{
+  "jsonrpc": "2.0",
+  "id": 6,
+  "method": "createOffer",
+  "params": {
+    "applicationId": "app_demo",
+    "terms": {
+      "currency": "USD",
+      "base": 180000,
+      "bonus": 30000,
+      "equity": {
+        "units": 2000,
+        "type": "RSU"
+      },
+      "benefits": [
+        "Health Insurance",
+        "Dental Insurance",
+        "401k Matching",
+        "Stock Options",
+        "Flexible PTO"
+      ],
+      "startDate": "2025-11-01",
+      "location": "San Francisco, CA"
+    },
+    "expiresAt": "2025-10-25T23:59:59Z"
+  }
+}

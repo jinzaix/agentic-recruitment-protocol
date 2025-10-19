@@ -23,13 +23,44 @@
             {
               "id": "jp_demo",
               "title": "Senior Backend Engineer",
-              "organization": {
+              "description": "We are looking for a senior backend engineer to join our growing team. You will be responsible for designing and implementing scalable microservices.",
+              "hiringOrganization": {
                 "id": "org_demo",
-                "name": "Demo Inc."
+                "name": "Demo Inc.",
+                "sameAs": "https://demo.com",
+                "logo": "https://demo.com/logo.png"
               },
               "employmentType": ["FULL_TIME"],
-              "location": "San Francisco, CA",
-              "postedAt": "2025-10-08T10:45:01.844Z"
+              "datePosted": "2025-10-08T10:45:01.844Z",
+              "jobLocation": [
+                {
+                  "jobLocationType": "ONSITE",
+                  "address": {
+                    "addressLocality": "San Francisco",
+                    "addressRegion": "CA",
+                    "addressCountry": "US"
+                  }
+                }
+              ],
+              "baseSalary": {
+                "currency": "USD",
+                "value": {
+                  "minValue": 120000,
+                  "maxValue": 180000
+                },
+                "unitText": "YEAR"
+              },
+              "directApply": true,
+              "requirements": [
+                {
+                  "skill": "Node.js",
+                  "level": "ADVANCED"
+                },
+                {
+                  "skill": "PostgreSQL",
+                  "level": "ADVANCED"
+                }
+              ]
             }
           ],
           "count": 1

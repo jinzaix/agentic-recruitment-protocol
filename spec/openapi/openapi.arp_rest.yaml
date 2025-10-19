@@ -5,7 +5,7 @@ info:
     The Agentic Recruitment Protocol (ARP) is an interaction model and open standard for connecting candidates, their AI agents, employers, and recruitment services to complete hiring processes seamlessly.
     
     This API provides REST endpoints for job postings, applications, interviews, offers, and contracts in the recruitment workflow.
-  version: 0.1.0
+  version: 0.2.0
   contact:
     name: ARP Maintainers
     url: https://github.com/jinzaix/agentic-recruitment-protocol
@@ -427,46 +427,200 @@ components:
       required:
         - id
         - title
-        - organization
+        - description
+        - hiringOrganization
         - employmentType
-        - postedAt
+        - datePosted
+        - jobLocation
       properties:
         id:
           type: string
           pattern: '^jp_[A-Za-z0-9_-]+$'
           example: jp_demo
+          description: ARP-specific job posting identifier
         title:
           type: string
           example: Senior Backend Engineer
-        organization:
-          $ref: '#/components/schemas/Organization'
+          description: The title of the job posting
+        description:
+          type: string
+          example: We are looking for a senior backend engineer to join our team...
+          description: A description of the job posting
+        hiringOrganization:
+          $ref: '#/components/schemas/HiringOrganization'
         employmentType:
           type: array
           items:
             type: string
-            enum: [FULL_TIME, PART_TIME, CONTRACT, INTERNSHIP]
+            enum: [FULL_TIME, PART_TIME, CONTRACTOR, TEMPORARY, INTERN, VOLUNTEER, PER_DIEM, OTHER]
           example: [FULL_TIME]
-        location:
+          description: The type of employment for this job posting
+        jobLocation:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobLocation'
+          minItems: 1
+          example:
+            - jobLocationType: ONSITE
+              address:
+                addressLocality: San Francisco
+                addressRegion: CA
+                addressCountry: US
+          description: The location(s) where the job is to be performed
+        applicantLocationRequirements:
+          $ref: '#/components/schemas/ApplicantLocationRequirements'
+        baseSalary:
+          $ref: '#/components/schemas/BaseSalary'
+        validThrough:
           type: string
-          example: San Francisco, CA
-        description:
-          type: string
+          format: date-time
+          example: 2025-03-27T10:00:00Z
+          description: The date after which the job posting is no longer valid
+        directApply:
+          type: boolean
+          example: true
+          description: Whether users can apply directly for this job
         requirements:
           type: array
           items:
-            type: string
-        benefits:
+            $ref: '#/components/schemas/SkillRequirement'
+          description: ARP-specific skill requirements for matching
+        extensions:
+          type: object
+          description: Custom fields for ARP-specific functionality
+
+    HiringOrganization:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          example: org_demo
+          description: ARP-specific organization identifier
+        name:
+          type: string
+          example: Demo Inc.
+          description: The name of the hiring organization
+        sameAs:
+          type: string
+          format: uri
+          example: https://demo.com
+          description: URL to the organization's homepage or profile
+        logo:
+          type: string
+          format: uri
+          example: https://demo.com/logo.png
+          description: URL to the organization's logo image
+
+    JobLocation:
+      type: object
+      required:
+        - jobLocationType
+      properties:
+        jobLocationType:
+          type: string
+          enum: [TELECOMMUTE, ONSITE, HYBRID]
+          example: ONSITE
+          description: The type of job location
+        address:
+          $ref: '#/components/schemas/PostalAddress'
+
+    PostalAddress:
+      type: object
+      properties:
+        streetAddress:
+          type: string
+          example: 123 Main St
+          description: The street address
+        addressLocality:
+          type: string
+          example: San Francisco
+          description: The locality (city)
+        addressRegion:
+          type: string
+          example: CA
+          description: The region (state/province)
+        postalCode:
+          type: string
+          example: 94105
+          description: The postal code
+        addressCountry:
+          type: string
+          minLength: 2
+          maxLength: 2
+          example: US
+          description: The country code (ISO 3166-1 alpha-2)
+
+    ApplicantLocationRequirements:
+      type: object
+      properties:
+        allowedLocations:
           type: array
           items:
-            type: string
-        salary:
-          $ref: '#/components/schemas/SalaryRange'
-        postedAt:
+            type: object
+            properties:
+              addressCountry:
+                type: string
+                minLength: 2
+                maxLength: 2
+              addressRegion:
+                type: string
+            additionalProperties: false
+          description: Geographic restrictions for applicants
+
+    BaseSalary:
+      type: object
+      required:
+        - currency
+        - value
+        - unitText
+      properties:
+        currency:
           type: string
-          format: date-time
-        expiresAt:
+          minLength: 3
+          maxLength: 3
+          example: USD
+          description: The currency in which the salary is paid (ISO 4217)
+        value:
+          oneOf:
+            - type: number
+              minimum: 0
+              example: 120000
+            - type: object
+              properties:
+                minValue:
+                  type: number
+                  minimum: 0
+                  example: 100000
+                maxValue:
+                  type: number
+                  minimum: 0
+                  example: 150000
+              required: [minValue, maxValue]
+              additionalProperties: false
+          description: The salary value (single number or range)
+        unitText:
           type: string
-          format: date-time
+          enum: [HOUR, WEEK, MONTH, YEAR]
+          example: YEAR
+          description: The unit of time for the salary
+
+    SkillRequirement:
+      type: object
+      required:
+        - skill
+      properties:
+        skill:
+          type: string
+          example: JavaScript
+          description: The required skill
+        level:
+          type: string
+          enum: [BEGINNER, INTERMEDIATE, ADVANCED, EXPERT]
+          example: ADVANCED
+          description: The required skill level
 
     Organization:
       type: object

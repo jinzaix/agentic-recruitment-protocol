@@ -5,10 +5,32 @@
   "params": {
     "jobPostingId": "jp_demo",
     "candidateId": "cand_demo",
-    "resumeId": "res_demo",
-    "credentialIds": [
-      "vc1",
-      "vc2"
+    "profile": {
+      "resume": "res_demo",
+      "credentials": [
+        "vc_education_masters",
+        "vc_skill_python"
+      ],
+      "skills": [
+        "Python",
+        "Node.js",
+        "PostgreSQL"
+      ]
+    },
+    "consentScopes": [
+      "SHARE_RESUME",
+      "SHARE_CREDENTIALS",
+      "SHARE_CONTACT"
+    ],
+    "attachments": [
+      {
+        "type": "RESUME",
+        "id": "res_demo"
+      },
+      {
+        "type": "COVER_LETTER",
+        "id": "cl_demo"
+      }
     ]
   }
 }

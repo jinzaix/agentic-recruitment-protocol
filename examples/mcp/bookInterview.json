@@ -4,6 +4,8 @@
   "method": "bookInterview",
   "params": {
     "applicationId": "app_demo",
-    "slot": "2025-10-10T02:00:00Z"
+    "slot": "2025-10-15T14:00:00Z",
+    "timezone": "UTC",
+    "notes": "Prefer morning slots, available weekdays"
   }
 }

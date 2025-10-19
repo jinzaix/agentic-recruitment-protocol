@@ -5,7 +5,7 @@ info:
     The Agentic Recruitment Protocol (ARP) MCP (Model Context Protocol) API provides JSON-RPC 2.0 procedures for AI agents to interact with recruitment systems.
     
     This API enables AI agents to search jobs, create applications, book interviews, verify credentials, and manage the recruitment workflow programmatically.
-  version: 0.1.0
+  version: 0.2.0
   contact:
     name: ARP Maintainers
     url: https://github.com/jinzaix/agentic-recruitment-protocol
@@ -104,11 +104,27 @@ paths:
                       items:
                         - id: "jp_demo"
                           title: "Senior Backend Engineer"
-                          organization:
+                          description: "We are looking for a senior backend engineer to join our growing team."
+                          hiringOrganization:
                             id: "org_demo"
                             name: "Demo Inc."
+                            sameAs: "https://demo.com"
+                            logo: "https://demo.com/logo.png"
                           employmentType: ["FULL_TIME"]
-                          postedAt: "2025-10-08T10:45:01.844Z"
+                          datePosted: "2025-10-08T10:45:01.844Z"
+                          jobLocation:
+                            - jobLocationType: "ONSITE"
+                              address:
+                                addressLocality: "San Francisco"
+                                addressRegion: "CA"
+                                addressCountry: "US"
+                          baseSalary:
+                            currency: "USD"
+                            value:
+                              minValue: 120000
+                              maxValue: 180000
+                            unitText: "YEAR"
+                          directApply: true
                       count: 1
                 createApplicationSuccess:
                   summary: Create Application Success Response
@@ -491,42 +507,171 @@ components:
       required:
         - id
         - title
-        - organization
+        - description
+        - hiringOrganization
         - employmentType
-        - postedAt
+        - datePosted
+        - jobLocation
       properties:
         id:
           type: string
           pattern: '^jp_[A-Za-z0-9_-]+$'
+          description: ARP-specific job posting identifier
         title:
           type: string
-        organization:
-          $ref: '#/components/schemas/Organization'
+          description: The title of the job posting
+        description:
+          type: string
+          description: A description of the job posting
+        hiringOrganization:
+          $ref: '#/components/schemas/HiringOrganization'
         employmentType:
           type: array
           items:
             type: string
-            enum: [FULL_TIME, PART_TIME, CONTRACT, INTERNSHIP]
-        location:
+            enum: [FULL_TIME, PART_TIME, CONTRACTOR, TEMPORARY, INTERN, VOLUNTEER, PER_DIEM, OTHER]
+          description: The type of employment for this job posting
+        jobLocation:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobLocation'
+          minItems: 1
+          description: The location(s) where the job is to be performed
+        applicantLocationRequirements:
+          $ref: '#/components/schemas/ApplicantLocationRequirements'
+        baseSalary:
+          $ref: '#/components/schemas/BaseSalary'
+        validThrough:
           type: string
-        description:
-          type: string
+          format: date-time
+          description: The date after which the job posting is no longer valid
+        directApply:
+          type: boolean
+          description: Whether users can apply directly for this job
         requirements:
           type: array
           items:
-            type: string
-        benefits:
+            $ref: '#/components/schemas/SkillRequirement'
+          description: ARP-specific skill requirements for matching
+        extensions:
+          type: object
+          description: Custom fields for ARP-specific functionality
+
+    HiringOrganization:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          description: ARP-specific organization identifier
+        name:
+          type: string
+          description: The name of the hiring organization
+        sameAs:
+          type: string
+          format: uri
+          description: URL to the organization's homepage or profile
+        logo:
+          type: string
+          format: uri
+          description: URL to the organization's logo image
+
+    JobLocation:
+      type: object
+      required:
+        - jobLocationType
+      properties:
+        jobLocationType:
+          type: string
+          enum: [TELECOMMUTE, ONSITE, HYBRID]
+          description: The type of job location
+        address:
+          $ref: '#/components/schemas/PostalAddress'
+
+    PostalAddress:
+      type: object
+      properties:
+        streetAddress:
+          type: string
+          description: The street address
+        addressLocality:
+          type: string
+          description: The locality (city)
+        addressRegion:
+          type: string
+          description: The region (state/province)
+        postalCode:
+          type: string
+          description: The postal code
+        addressCountry:
+          type: string
+          minLength: 2
+          maxLength: 2
+          description: The country code (ISO 3166-1 alpha-2)
+
+    ApplicantLocationRequirements:
+      type: object
+      properties:
+        allowedLocations:
           type: array
           items:
-            type: string
-        salary:
-          $ref: '#/components/schemas/SalaryRange'
-        postedAt:
+            type: object
+            properties:
+              addressCountry:
+                type: string
+                minLength: 2
+                maxLength: 2
+              addressRegion:
+                type: string
+            additionalProperties: false
+          description: Geographic restrictions for applicants
+
+    BaseSalary:
+      type: object
+      required:
+        - currency
+        - value
+        - unitText
+      properties:
+        currency:
           type: string
-          format: date-time
-        expiresAt:
+          minLength: 3
+          maxLength: 3
+          description: The currency in which the salary is paid (ISO 4217)
+        value:
+          oneOf:
+            - type: number
+              minimum: 0
+            - type: object
+              properties:
+                minValue:
+                  type: number
+                  minimum: 0
+                maxValue:
+                  type: number
+                  minimum: 0
+              required: [minValue, maxValue]
+              additionalProperties: false
+          description: The salary value (single number or range)
+        unitText:
           type: string
-          format: date-time
+          enum: [HOUR, WEEK, MONTH, YEAR]
+          description: The unit of time for the salary
+
+    SkillRequirement:
+      type: object
+      required:
+        - skill
+      properties:
+        skill:
+          type: string
+          description: The required skill
+        level:
+          type: string
+          enum: [BEGINNER, INTERMEDIATE, ADVANCED, EXPERT]
+          description: The required skill level
 
     Organization:
       type: object
